@@ -352,6 +352,7 @@ class ControlledSelect<T> extends StatelessWidget
           valueSelectionHandler: valueSelectionHandler,
           valueSelectionPredicate: valueSelectionPredicate,
           showValuePredicate: showValuePredicate,
+          expandIcon: expandIcon,
           popup: popup,
           adaptiveOverlay: adaptiveOverlay,
         );
@@ -593,6 +594,7 @@ class ControlledMultiSelect<T> extends StatelessWidget
           valueSelectionHandler ?? _defaultMultiSelectValueSelectionHandler,
       valueSelectionPredicate:
           valueSelectionPredicate ?? _defaultMultiSelectValueSelectionPredicate,
+      expandIcon: expandIcon,
       adaptiveOverlay: adaptiveOverlay,
     );
   }
@@ -613,11 +615,19 @@ class SelectItemButton<T> extends StatelessWidget {
 
   /// Whether this item is enabled.
   final bool? enabled;
-  
-  /// Custom widget to show when item is selected.
-  /// If null, the default check icon will be shown.
-  /// Use SizedBox.shrink() to hide the selected icon entirely.
+
+  /// Custom widget to show when this item is selected.
+  ///
+  /// If null, the default check icon is shown (when [showSelectedIcon] is
+  /// true). Set [showSelectedIcon] to `false` (or pass `const SizedBox.shrink()`)
+  /// to hide the selected icon without reserving trailing space.
   final Widget? selectedIcon;
+
+  /// Whether to show the selected icon and reserve trailing space when another
+  /// item is selected.
+  ///
+  /// Defaults to `true`.
+  final bool showSelectedIcon;
 
   /// Creates a select item button.
   const SelectItemButton({
@@ -627,7 +637,19 @@ class SelectItemButton<T> extends StatelessWidget {
     this.enabled,
     this.style = const ButtonStyle.ghost(),
     this.selectedIcon,
+    this.showSelectedIcon = true,
   });
+
+  bool get _hideSelectedIcon {
+    if (!showSelectedIcon) {
+      return true;
+    }
+    final icon = selectedIcon;
+    return icon is SizedBox &&
+        icon.child == null &&
+        (icon.width == null || icon.width == 0) &&
+        (icon.height == null || icon.height == 0);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -665,7 +687,9 @@ class SelectItemButton<T> extends StatelessWidget {
                   return SystemMouseCursors.basic;
                 },
               ),
-              trailing: isSelected
+              trailing: _hideSelectedIcon
+                  ? null
+                  : isSelected
                   ? (selectedIcon ?? const Icon(LucideIcons.check).iconSmall())
                   : hasSelection
                   ? SizedBox(width: 16 * scaling)
@@ -1710,6 +1734,7 @@ class MultiSelect<T> extends StatelessWidget with SelectBase<Iterable<T>> {
           valueSelectionHandler ?? _defaultMultiSelectValueSelectionHandler,
       valueSelectionPredicate:
           valueSelectionPredicate ?? _defaultMultiSelectValueSelectionPredicate,
+      expandIcon: expandIcon,
       adaptiveOverlay: adaptiveOverlay,
     );
   }
